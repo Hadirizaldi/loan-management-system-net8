@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore; 
 using Skyworx.API.Data;
 using Serilog; 
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using Skyworx.API.Validators.Loans;
+using Skyworx.API.Validators.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +21,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Host.UseSerilog((ctx, lc) => lc
     .WriteTo.Console()
     .ReadFrom.Configuration(ctx.Configuration));
+
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateLoanDtoValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 
 var app = builder.Build();
 
