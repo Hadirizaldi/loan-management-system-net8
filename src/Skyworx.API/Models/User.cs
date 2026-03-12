@@ -35,6 +35,8 @@ public class User
     [Column("is_active")]
     public bool IsActive { get; set; } = true;
 
+    public ICollection<LoanApplication> LoanApplications { get; set; } = [];
+
     [Column("created_at")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

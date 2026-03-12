@@ -53,6 +53,10 @@ namespace Skyworx.API.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Plafon")
@@ -60,6 +64,8 @@ namespace Skyworx.API.Data.Migrations
 
                     b.HasIndex("Tenor")
                         .HasDatabaseName("idx_pengajuan_kredit_tenor");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("pengajuan_kredit");
                 });
@@ -119,6 +125,22 @@ namespace Skyworx.API.Data.Migrations
                         .HasDatabaseName("idx_users_is_active");
 
                     b.ToTable("users");
+                });
+
+            modelBuilder.Entity("Skyworx.API.Models.LoanApplication", b =>
+                {
+                    b.HasOne("Skyworx.API.Models.User", "User")
+                        .WithMany("LoanApplications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Skyworx.API.Models.User", b =>
+                {
+                    b.Navigation("LoanApplications");
                 });
 #pragma warning restore 612, 618
         }

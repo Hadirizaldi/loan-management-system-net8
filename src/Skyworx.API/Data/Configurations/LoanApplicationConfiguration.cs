@@ -8,10 +8,8 @@ public class LoanApplicationConfiguration : IEntityTypeConfiguration<LoanApplica
 {
     public void Configure(EntityTypeBuilder<LoanApplication> builder)
     {
-        // Primary Key
         builder.HasKey(e => e.Id);
 
-        // Properti & Validasi
         builder.Property(e => e.Plafon)
             .IsRequired()
             .HasColumnType("numeric");
@@ -26,8 +24,11 @@ public class LoanApplicationConfiguration : IEntityTypeConfiguration<LoanApplica
         builder.Property(e => e.Angsuran)
             .HasColumnType("numeric");
 
-        // ✅ REQUIREMENT SOAL 1: Indexing
-        // Dipindah dari AppDbContext ke sini
+        builder.HasOne(e => e.User)
+            .WithMany(u => u.LoanApplications)
+            .HasForeignKey(e => e.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasIndex(e => e.Plafon)
             .HasDatabaseName("idx_pengajuan_kredit_plafon");
         

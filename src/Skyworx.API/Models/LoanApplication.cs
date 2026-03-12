@@ -10,6 +10,12 @@ public class LoanApplication
     [Column("id")]
     public Guid Id { get; set; }
 
+    [Column("user_id")]
+    [Required]
+    public Guid UserId { get; set; }
+
+    public User User { get; set; } = null!;
+
     [Column("plafon")]
     [Required]
     public decimal Plafon { get; set; }
