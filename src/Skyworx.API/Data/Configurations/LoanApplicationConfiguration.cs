@@ -1,0 +1,37 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Skyworx.API.Models;
+
+namespace Skyworx.API.Data.Configurations;
+
+public class LoanApplicationConfiguration : IEntityTypeConfiguration<LoanApplication>
+{
+    public void Configure(EntityTypeBuilder<LoanApplication> builder)
+    {
+        // Primary Key
+        builder.HasKey(e => e.Id);
+
+        // Properti & Validasi
+        builder.Property(e => e.Plafon)
+            .IsRequired()
+            .HasColumnType("numeric");
+
+        builder.Property(e => e.Bunga)
+            .IsRequired()
+            .HasColumnType("decimal(5,2)");
+
+        builder.Property(e => e.Tenor)
+            .IsRequired();
+
+        builder.Property(e => e.Angsuran)
+            .HasColumnType("numeric");
+
+        // ✅ REQUIREMENT SOAL 1: Indexing
+        // Dipindah dari AppDbContext ke sini
+        builder.HasIndex(e => e.Plafon)
+            .HasDatabaseName("idx_pengajuan_kredit_plafon");
+        
+        builder.HasIndex(e => e.Tenor)
+            .HasDatabaseName("idx_pengajuan_kredit_tenor");
+    }
+}
