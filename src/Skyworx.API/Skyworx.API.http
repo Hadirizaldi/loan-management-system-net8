@@ -1,0 +1,6 @@
+@Skyworx.API_HostAddress = http://localhost:5030
+
+GET {{Skyworx.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
