@@ -3,8 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Skyworx.API.Data;
+using Skyworx.API.DTOs.Calculations;
 using Skyworx.API.DTOs.Loans;
 using Skyworx.API.Models;
+using Skyworx.API.Services;
+
 
 namespace Skyworx.API.Controllers;
 
@@ -15,19 +18,30 @@ public class LoanController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly ILogger<LoanController> _logger;
+    private readonly InstallmentCalculatorService _calculator;
 
     public LoanController(
         AppDbContext context,
+        InstallmentCalculatorService calculator,
         ILogger<LoanController> logger)
     {
         _context = context;
+        _calculator = calculator;
         _logger = logger;
+
     }
 
     [HttpPost]
     public async Task<ActionResult<LoanResponseDto>> CreateLoan([FromBody] CreateLoanDto dto)
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var calculation = _calculator.Calculate(new CalculateInstallmentDto
+        {
+            Plafon = dto.Plafon,
+            Bunga = dto.Bunga,
+            Tenor = dto.Tenor
+        });
 
         var loan = new LoanApplication
         {
@@ -36,6 +50,7 @@ public class LoanController : ControllerBase
             Plafon = dto.Plafon,
             Bunga = dto.Bunga,
             Tenor = dto.Tenor,
+            Angsuran = calculation.AngsuranPerBulan,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -43,7 +58,8 @@ public class LoanController : ControllerBase
         _context.LoanApplications.Add(loan);
         await _context.SaveChangesAsync();
 
-        _logger.LogInformation("Loan application created: {Id}", loan.Id);
+        _logger.LogInformation("Loan created: {Id} with Angsuran {Angsuran}", 
+            loan.Id, loan.Angsuran);
 
         return CreatedAtAction(
             nameof(GetLoanById),
@@ -85,10 +101,34 @@ public class LoanController : ControllerBase
             return NotFound(new { message = "Pengajuan kredit tidak ditemukan" });
         }
 
-        if (dto.Plafon.HasValue) loan.Plafon = dto.Plafon.Value;
-        if (dto.Bunga.HasValue) loan.Bunga = dto.Bunga.Value;
-        if (dto.Tenor.HasValue) loan.Tenor = dto.Tenor.Value;
-        if (dto.Angsuran.HasValue) loan.Angsuran = dto.Angsuran.Value;
+        bool perluHitungUlang = false;
+
+        if (dto.Plafon.HasValue) 
+        { 
+            loan.Plafon = dto.Plafon.Value; 
+            perluHitungUlang = true; 
+        }
+        if (dto.Bunga.HasValue) 
+        { 
+            loan.Bunga = dto.Bunga.Value; 
+            perluHitungUlang = true; 
+        }
+        if (dto.Tenor.HasValue) 
+        { 
+            loan.Tenor = dto.Tenor.Value; 
+            perluHitungUlang = true; 
+        }
+
+        if (perluHitungUlang)
+        {
+            var calculation = _calculator.Calculate(new CalculateInstallmentDto
+            {
+                Plafon = loan.Plafon,
+                Bunga = loan.Bunga,
+                Tenor = loan.Tenor
+            });
+            loan.Angsuran = calculation.AngsuranPerBulan;
+        }
 
         loan.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();

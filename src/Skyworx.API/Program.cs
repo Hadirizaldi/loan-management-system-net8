@@ -8,6 +8,8 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Skyworx.API.Validators.Loans;
 using Skyworx.API.Validators.Auth;
+using Skyworx.API.Validators.Calculations;
+using Skyworx.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,11 +45,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<InstallmentCalculatorService>();
 
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateLoanDtoValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CalculateInstallmentDtoValidator>();
 
 var app = builder.Build();
 
