@@ -12,7 +12,7 @@ public class LoanApplicationConfiguration : IEntityTypeConfiguration<LoanApplica
 
         builder.Property(e => e.Plafon)
             .IsRequired()
-            .HasColumnType("numeric");
+            .HasColumnType("numeric(18,2)");
 
         builder.Property(e => e.Bunga)
             .IsRequired()
@@ -22,7 +22,7 @@ public class LoanApplicationConfiguration : IEntityTypeConfiguration<LoanApplica
             .IsRequired();
 
         builder.Property(e => e.Angsuran)
-            .HasColumnType("numeric");
+            .HasColumnType("numeric(18,2)");
 
         builder.HasOne(e => e.User)
             .WithMany(u => u.LoanApplications)

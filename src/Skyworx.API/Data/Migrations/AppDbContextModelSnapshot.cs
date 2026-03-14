@@ -30,7 +30,7 @@ namespace Skyworx.API.Data.Migrations
                         .HasColumnName("id");
 
                     b.Property<decimal?>("Angsuran")
-                        .HasColumnType("numeric")
+                        .HasColumnType("numeric(18,2)")
                         .HasColumnName("angsuran");
 
                     b.Property<decimal>("Bunga")
@@ -42,7 +42,7 @@ namespace Skyworx.API.Data.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<decimal>("Plafon")
-                        .HasColumnType("numeric")
+                        .HasColumnType("numeric(18,2)")
                         .HasColumnName("plafon");
 
                     b.Property<int>("Tenor")

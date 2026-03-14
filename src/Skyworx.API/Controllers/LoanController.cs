@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Skyworx.API.Data;
 using Skyworx.API.DTOs.Calculations;
+using Skyworx.API.DTOs.Common;
 using Skyworx.API.DTOs.Loans;
 using Skyworx.API.Models;
 using Skyworx.API.Services;
+using Skyworx.API.Common;
 
 
 namespace Skyworx.API.Controllers;
@@ -64,20 +66,33 @@ public class LoanController : ControllerBase
         return CreatedAtAction(
             nameof(GetLoanById),
             new { id = loan.Id },
-            MapToResponseDto(loan));
+            ApiResponse<LoanResponseDto>.Ok(MapToResponseDto(loan), "Loan created successfully", 201));
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<LoanResponseDto>>> GetAllLoans()
+    public async Task<ActionResult> GetAllLoans([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        var loans = await _context.LoanApplications
+        var query = _context.LoanApplications
             .Where(l => l.UserId == userId)
             .OrderByDescending(l => l.CreatedAt)
-            .ToListAsync();
+            .Select(l => MapToResponseDto(l));
 
-        return Ok(loans.Select(MapToResponseDto));
+        var paginatedList = await PaginatedList<LoanResponseDto>.CreateAsync(query, page, pageSize);
+
+        return Ok(ApiPaginatedResponse<LoanResponseDto>.Ok(
+            paginatedList.Items,
+            new PaginationMeta
+            {
+                CurrentPage = paginatedList.CurrentPage,
+                PageSize = paginatedList.PageSize,
+                TotalItems = paginatedList.TotalItems,
+                TotalPages = paginatedList.TotalPages,
+                HasNext = paginatedList.HasNext,
+                HasPrevious = paginatedList.HasPrevious
+            },
+            "Loans retrieved successfully"));
     }
 
     [HttpGet("{id:guid}")]
@@ -86,9 +101,9 @@ public class LoanController : ControllerBase
         var loan = await _context.LoanApplications.FindAsync(id);
 
         if (loan == null)
-            return NotFound(new { message = "Loan tidak ditemukan" });
+            return NotFound(ApiResponse<object>.Fail("Loan not found", 404));
 
-        return Ok(MapToResponseDto(loan));
+        return Ok(ApiResponse<LoanResponseDto>.Ok(MapToResponseDto(loan), "Loan retrieved successfully"));
     }
 
     [HttpPut("{id:guid}")]
@@ -98,7 +113,7 @@ public class LoanController : ControllerBase
 
         if (loan == null)
         {
-            return NotFound(new { message = "Pengajuan kredit tidak ditemukan" });
+            return NotFound(ApiResponse<object>.Fail("Loan not found", 404));
         }
 
         bool perluHitungUlang = false;
@@ -134,7 +149,7 @@ public class LoanController : ControllerBase
         await _context.SaveChangesAsync();
         _logger.LogInformation("Loan updated: {Id}", id);
 
-        return Ok(MapToResponseDto(loan));
+        return Ok(ApiResponse<LoanResponseDto>.Ok(MapToResponseDto(loan), "Loan updated successfully"));
     }
 
     [HttpDelete("{id:guid}")]
@@ -144,7 +159,7 @@ public class LoanController : ControllerBase
 
         if (loan == null)
         {
-            return NotFound(new { message = "Pengajuan kredit tidak ditemukan" });
+            return NotFound(ApiResponse<object>.Fail("Loan not found", 404));
         }
 
         _context.LoanApplications.Remove(loan);
@@ -152,7 +167,7 @@ public class LoanController : ControllerBase
 
         _logger.LogInformation("Loan deleted: {Id}", id);
 
-        return NoContent();
+        return Ok(ApiResponse<object>.Ok(null!, "Loan deleted successfully"));
     }
 
     private static LoanResponseDto MapToResponseDto(LoanApplication loan)

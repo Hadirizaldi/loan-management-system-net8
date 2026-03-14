@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Skyworx.API.DTOs.Calculations;
+using Skyworx.API.DTOs.Common;
 using Skyworx.API.Services;
 
 namespace Skyworx.API.Controllers;
@@ -34,6 +35,6 @@ public class CalculationController : ControllerBase
             dto.Tenor, 
             result.AngsuranPerBulan);
 
-        return Ok(result);
+        return Ok(ApiResponse<InstallmentResultDto>.Ok(result, "Installment calculated successfully"));
     }
 }

@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Text;
 using Skyworx.API.Data;
 using Skyworx.API.DTOs.Auth;
+using Skyworx.API.DTOs.Common;
 using Skyworx.API.Models;
 
 namespace Skyworx.API.Controllers;
@@ -36,7 +37,7 @@ public class AuthController : ControllerBase
     {
         if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
         {
-            return BadRequest(new { message = "Email sudah terdaftar" });
+            return BadRequest(ApiResponse<object>.Fail("Email already registered", 400));
         }
 
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
@@ -54,14 +55,16 @@ public class AuthController : ControllerBase
 
         var token = GenerateJwtToken(user);
 
-        return Ok(new AuthResponseDto
+        var authResponse = new AuthResponseDto
         {
             Token = token,
             ExpiresAt = DateTime.UtcNow.AddMinutes(
                 int.Parse(_config["JwtSettings:ExpirationInMinutes"]!)),
             Email = user.Email,
-            Name = user.Name 
-        });
+            Name = user.Name
+        };
+
+        return Ok(ApiResponse<AuthResponseDto>.Ok(authResponse, "Registration successful", 201));
     }
 
     [HttpPost("login")]
@@ -73,12 +76,12 @@ public class AuthController : ControllerBase
 
         if (user == null)
         {
-            return Unauthorized(new { message = "Email atau password salah" });
+            return Unauthorized(ApiResponse<object>.Fail("Invalid email or password", 401));
         }
 
         if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
         {
-            return Unauthorized(new { message = "Email atau password salah" });
+            return Unauthorized(ApiResponse<object>.Fail("Invalid email or password", 401));
         }
 
         user.LastLoginAt = DateTime.UtcNow;
@@ -89,14 +92,16 @@ public class AuthController : ControllerBase
 
         var token = GenerateJwtToken(user);
 
-        return Ok(new AuthResponseDto
+        var authResponse = new AuthResponseDto
         {
             Token = token,
             ExpiresAt = DateTime.UtcNow.AddMinutes(
                 int.Parse(_config["JwtSettings:ExpirationInMinutes"]!)),
             Email = user.Email,
             Name = user.Name
-        });
+        };
+
+        return Ok(ApiResponse<AuthResponseDto>.Ok(authResponse, "Login successful"));
     }
 
     private string GenerateJwtToken(User user)
