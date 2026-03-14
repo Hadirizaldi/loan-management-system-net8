@@ -15,7 +15,7 @@ REST API for loan management system built with ASP.NET Core 8, PostgreSQL, and J
 ## Project Structure
 
 ```
-skyworx-selection/
+loan-management-system-net8/
 ├── src/
 │   └── LoanManagement.API/
 │       ├── Common/              # Shared abstractions (Result, PaginatedList)

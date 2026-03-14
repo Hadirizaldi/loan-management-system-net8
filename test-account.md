@@ -1,4 +1,4 @@
 {
-  "email": "test@skyworx.com",
+  "email": "test@account.com",
   "password": "password123"
 }
