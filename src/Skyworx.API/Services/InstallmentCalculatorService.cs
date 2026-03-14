@@ -7,9 +7,17 @@ public class InstallmentCalculatorService
     public InstallmentResultDto Calculate(CalculateInstallmentDto dto)
     {
         var bungaPerBulan = (dto.Bunga / 100) / 12;
-        var power = Math.Pow(1 + (double)bungaPerBulan, dto.Tenor);
 
-        var angsuranPerBulan = (dto.Plafon * (decimal)power * bungaPerBulan) / ((decimal)power - 1);
+        decimal angsuranPerBulan;
+        if (bungaPerBulan == 0 )
+        {
+            angsuranPerBulan = dto.Plafon / dto.Tenor;
+        }
+        else
+        {
+            var power = Math.Pow(1 + (double)bungaPerBulan, dto.Tenor);
+            angsuranPerBulan = (dto.Plafon * (decimal)power * bungaPerBulan) / ((decimal)power - 1);
+        }
 
         var totalPembayaran = angsuranPerBulan * dto.Tenor;
         var totalBunga = totalPembayaran - dto.Plafon;
