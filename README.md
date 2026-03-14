@@ -102,7 +102,7 @@ psql -U postgres -d loan_management_db -f loan_management_db.sql
 
 ```json
 {
-  "email": "test@skyworx.com",
+  "email": "test@account.com",
   "password": "password123"
 }
 ```

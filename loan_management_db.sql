@@ -95,7 +95,8 @@ e478e7ab-46d4-4b35-bb0d-26554785dda6	15000000.00	12.00	30	581221.70	2026-03-14 1
 --
 
 COPY public.users (id, name, email, password_hash, email_verified_at, last_login_at, is_active, created_at, updated_at) FROM stdin;
-8623456e-14f5-4107-8d69-ac601d5d314d	Test User	test@skyworx.com	$2a$11$U2VxCOqwA3AkTOxQz.YkIeOCmnEenIRaJphBK.YqUV0P/MlEl17JW	\N	2026-03-14 13:24:26.139307+00	t	2026-03-12 18:14:26.494759+00	2026-03-14 13:24:26.13935+00
+8623456e-14f5-4107-8d69-ac601d5d314d	Test User	test@skyworx.com	$2a$11$U2VxCOqwA3AkTOxQz.YkIeOCmnEenIRaJphBK.YqUV0P/MlEl17JW	\N	2026-03-14 14:01:45.976401+00	t	2026-03-12 18:14:26.494759+00	2026-03-14 14:01:45.976449+00
+bd061f29-9fff-4e7a-a30d-8c455b4f32bf	Testing User	test@account.com	$2a$11$Q5uK.0bfpXj77MafJfee2.0XDJgPOy27UsAB0cSwb9Jos53/EH.DS	\N	\N	t	2026-03-14 14:02:40.671823+00	2026-03-14 14:02:40.671823+00
 \.
 
 
