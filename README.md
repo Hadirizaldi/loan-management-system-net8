@@ -1,4 +1,4 @@
-# Skyworx Selection API
+# Loan Management System API
 
 REST API for loan management system built with ASP.NET Core 8, PostgreSQL, and JWT authentication.
 
@@ -17,7 +17,7 @@ REST API for loan management system built with ASP.NET Core 8, PostgreSQL, and J
 ```
 skyworx-selection/
 ├── src/
-│   └── Skyworx.API/
+│   └── LoanManagement.API/
 │       ├── Common/              # Shared abstractions (Result, PaginatedList)
 │       ├── Controllers/         # API controllers
 │       ├── Data/
@@ -57,7 +57,7 @@ Edit `.env`:
 ```
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your_password_here
-POSTGRES_DB=skyworx_db
+POSTGRES_DB=loan_management_db
 ```
 
 ### 2. Start Database
@@ -69,8 +69,8 @@ docker-compose up -d
 ### 3. Setup Application Secrets
 
 ```bash
-cd src/Skyworx.API
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=skyworx_db;Username=postgres;Password=your_password_here;Include Error Detail=true"
+cd src/LoanManagement.API
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=loan_management_db;Username=postgres;Password=your_password_here;Include Error Detail=true"
 dotnet user-secrets set "JwtSettings:SecretKey" "YourSecretKeyMinimum32Characters!"
 ```
 
@@ -92,10 +92,10 @@ Swagger UI: `https://localhost:5001/swagger`
 
 ### Import Database (Optional)
 
-If a database export file (`skyworx_db.sql`) is provided:
+If a database export file (`loan_management_db.sql`) is provided:
 
 ```bash
-psql -U postgres -d skyworx_db -f skyworx_db.sql
+psql -U postgres -d loan_management_db -f loan_management_db.sql
 ```
 
 ## Test Account
